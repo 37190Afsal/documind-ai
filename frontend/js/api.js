@@ -3,7 +3,7 @@ import { Session } from './storage.js';
 
 export const API_BASE =
   (typeof window !== 'undefined' && window.DOCUMIND_API_BASE) ||
-  'http://127.0.0.1:8000/api';
+  'https://documind-ai-api-1f4k.onrender.com';
 
 export class ApiError extends Error {
   constructor(message, status = 0, data = null, isNetworkError = false) {
