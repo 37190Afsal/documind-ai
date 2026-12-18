@@ -5,6 +5,14 @@ export const API_BASE =
   (typeof window !== 'undefined' && window.DOCUMIND_API_BASE) ||
   'https://documind-ai-api-1f4k.onrender.com';
 
+const API_PREFIX = '/api';
+
+// Build complete API URL.
+function buildApiUrl(path) {
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  return `${API_BASE}${API_PREFIX}${normalizedPath}`;
+}
+
 export class ApiError extends Error {
   constructor(message, status = 0, data = null, isNetworkError = false) {
     super(message);
@@ -47,20 +55,26 @@ function extractErrorMessage(data, status) {
     if (typeof data.message === 'string' && data.message.trim()) {
       return data.message.trim();
     }
+
     if (typeof data.detail === 'string' && data.detail.trim()) {
       return data.detail.trim();
     }
+
     if (Array.isArray(data.errors) && data.errors.length && data.errors[0]?.message) {
       return String(data.errors[0].message);
     }
   }
+
   return defaultStatusMessage(status);
 }
 
 function handleUnauthorized(isAuthenticatedCall) {
   if (!isAuthenticatedCall) return;
+
   Session.off();
+
   const path = location.pathname || '';
+
   if (!/(login|signup)\.html$/i.test(path)) {
     location.replace('login.html?expired=1');
   }
@@ -68,7 +82,9 @@ function handleUnauthorized(isAuthenticatedCall) {
 
 async function parseJsonSafe(response) {
   const text = await response.text();
+
   if (!text) return null;
+
   try {
     return JSON.parse(text);
   } catch {
@@ -76,22 +92,34 @@ async function parseJsonSafe(response) {
   }
 }
 
-function parseDownloadFilename(contentDisposition, fallback = 'document.pdf') {
+function parseDownloadFilename(
+  contentDisposition,
+  fallback = 'document.pdf'
+) {
   if (!contentDisposition) return fallback;
+
   const utfMatch = /filename\*=UTF-8''([^;]+)/i.exec(contentDisposition);
+
   if (utfMatch && utfMatch[1]) {
     try {
       return decodeURIComponent(utfMatch[1].trim());
     } catch {
-      /* ignore */
+      // Ignore decoding errors.
     }
   }
+
   const plainMatch = /filename="?([^";]+)"?/i.exec(contentDisposition);
+
   if (plainMatch && plainMatch[1]) {
     return plainMatch[1].trim();
   }
+
   return fallback;
 }
+
+// =========================
+// GENERAL API REQUEST
+// =========================
 
 export async function request(path, options = {}) {
   const {
@@ -107,22 +135,35 @@ export async function request(path, options = {}) {
 
   if (auth) {
     const token = Session.getToken();
+
     if (!token) {
       if (redirectOn401) handleUnauthorized(true);
-      throw new ApiError('Authentication required. Please log in.', 401);
+
+      throw new ApiError(
+        'Authentication required. Please log in.',
+        401
+      );
     }
+
     finalHeaders.Authorization = `Bearer ${token}`;
   }
 
   let finalBody = body;
-  if (body !== null && body !== undefined && !(body instanceof FormData) && typeof body === 'object') {
+
+  if (
+    body !== null &&
+    body !== undefined &&
+    !(body instanceof FormData) &&
+    typeof body === 'object'
+  ) {
     finalHeaders['Content-Type'] = 'application/json';
     finalBody = JSON.stringify(body);
   }
 
   let response;
+
   try {
-    response = await fetch(`${API_BASE}${path}`, {
+    response = await fetch(buildApiUrl(path), {
       method,
       headers: finalHeaders,
       body: finalBody
@@ -138,9 +179,11 @@ export async function request(path, options = {}) {
 
   if (!response.ok) {
     const errorData = await parseJsonSafe(response);
+
     if (response.status === 401 && auth && redirectOn401) {
       handleUnauthorized(true);
     }
+
     throw new ApiError(
       extractErrorMessage(errorData, response.status),
       response.status,
@@ -150,7 +193,11 @@ export async function request(path, options = {}) {
 
   if (responseType === 'blob') {
     const blob = await response.blob();
-    const filename = parseDownloadFilename(response.headers.get('Content-Disposition'));
+
+    const filename = parseDownloadFilename(
+      response.headers.get('Content-Disposition')
+    );
+
     return { blob, filename };
   }
 
@@ -159,9 +206,14 @@ export async function request(path, options = {}) {
   }
 
   const data = await parseJsonSafe(response);
+
   if (data === null) {
-    throw new ApiError('Received an invalid response from the server.', response.status);
+    throw new ApiError(
+      'Received an invalid response from the server.',
+      response.status
+    );
   }
+
   return data;
 }
 
@@ -198,38 +250,62 @@ export async function getMe(options = {}) {
 // =========================
 
 export async function getDocuments() {
-  return request('/documents/', { method: 'GET' });
+  return request('/documents/', {
+    method: 'GET'
+  });
 }
 
 export async function getDocument(documentId) {
-  return request(`/documents/${encodeURIComponent(documentId)}`, { method: 'GET' });
+  return request(
+    `/documents/${encodeURIComponent(documentId)}`,
+    { method: 'GET' }
+  );
 }
 
 export function uploadDocument(file, onProgress, ctl = {}) {
   return new Promise((resolve, reject) => {
     const token = Session.getToken();
+
     if (!token) {
       handleUnauthorized(true);
-      reject(new ApiError('Authentication required. Please log in.', 401));
+
+      reject(
+        new ApiError(
+          'Authentication required. Please log in.',
+          401
+        )
+      );
+
       return;
     }
 
     const xhr = new XMLHttpRequest();
+
     ctl.abort = () => xhr.abort();
 
-    xhr.open('POST', `${API_BASE}/documents/upload`, true);
-    xhr.setRequestHeader('Authorization', `Bearer ${token}`);
-    // Do NOT set Content-Type manually for FormData; the browser sets the multipart boundary.
+    xhr.open('POST', buildApiUrl('/documents/upload'), true);
+
+    xhr.setRequestHeader(
+      'Authorization',
+      `Bearer ${token}`
+    );
 
     xhr.upload.onprogress = evt => {
-      if (evt.lengthComputable && typeof onProgress === 'function') {
-        const percent = Math.round((evt.loaded / evt.total) * 100);
+      if (
+        evt.lengthComputable &&
+        typeof onProgress === 'function'
+      ) {
+        const percent = Math.round(
+          (evt.loaded / evt.total) * 100
+        );
+
         onProgress(percent, evt.loaded === evt.total);
       }
     };
 
     xhr.onload = () => {
       let data = null;
+
       if (xhr.responseText) {
         try {
           data = JSON.parse(xhr.responseText);
@@ -240,9 +316,16 @@ export function uploadDocument(file, onProgress, ctl = {}) {
 
       if (xhr.status >= 200 && xhr.status < 300) {
         if (!data) {
-          reject(new ApiError('Received an invalid response from the server.', xhr.status));
+          reject(
+            new ApiError(
+              'Received an invalid response from the server.',
+              xhr.status
+            )
+          );
+
           return;
         }
+
         resolve(data);
         return;
       }
@@ -250,50 +333,91 @@ export function uploadDocument(file, onProgress, ctl = {}) {
       if (xhr.status === 401) {
         handleUnauthorized(true);
       }
-      reject(new ApiError(extractErrorMessage(data, xhr.status), xhr.status, data));
+
+      reject(
+        new ApiError(
+          extractErrorMessage(data, xhr.status),
+          xhr.status,
+          data
+        )
+      );
     };
 
     xhr.onerror = () => {
-      reject(new ApiError('Unable to connect to the server. Please try again.', 0, null, true));
+      reject(
+        new ApiError(
+          'Unable to connect to the server. Please try again.',
+          0,
+          null,
+          true
+        )
+      );
     };
 
     xhr.onabort = () => {
-      reject(new ApiError('Upload cancelled.', 0, { cancelled: true }));
+      reject(
+        new ApiError(
+          'Upload cancelled.',
+          0,
+          { cancelled: true }
+        )
+      );
     };
 
     const formData = new FormData();
+
     formData.append('file', file);
+
     xhr.send(formData);
   });
 }
 
 export async function downloadDocument(documentId) {
-  return request(`/documents/${encodeURIComponent(documentId)}/download`, {
-    method: 'GET',
-    responseType: 'blob'
-  });
+  return request(
+    `/documents/${encodeURIComponent(documentId)}/download`,
+    {
+      method: 'GET',
+      responseType: 'blob'
+    }
+  );
 }
 
 export async function deleteDocument(documentId) {
-  return request(`/documents/${encodeURIComponent(documentId)}`, {
-    method: 'DELETE'
-  });
+  return request(
+    `/documents/${encodeURIComponent(documentId)}`,
+    {
+      method: 'DELETE'
+    }
+  );
 }
 
 // =========================
 // CHAT & RAG API
 // =========================
 
-export async function askQuestion({ document_id, question, session_id = null }) {
-  const payload = { document_id, question };
+export async function askQuestion({
+  document_id,
+  question,
+  session_id = null
+}) {
+  const payload = {
+    document_id,
+    question
+  };
+
   if (session_id) {
     payload.session_id = session_id;
   }
+
   return request('/chat/ask', {
     method: 'POST',
     body: payload
   });
 }
+
+// =========================
+// STREAMING CHAT API
+// =========================
 
 export async function askQuestionStream({
   document_id,
@@ -305,53 +429,85 @@ export async function askQuestionStream({
   signal
 }) {
   const token = Session.getToken();
+
   if (!token) {
     handleUnauthorized(true);
-    throw new ApiError('Authentication required. Please log in.', 401);
+
+    throw new ApiError(
+      'Authentication required. Please log in.',
+      401
+    );
   }
 
-  const payload = { document_id, question };
+  const payload = {
+    document_id,
+    question
+  };
+
   if (session_id) {
     payload.session_id = session_id;
   }
 
   let response;
+
   try {
-    response = await fetch(`${API_BASE}/chat/ask/stream`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-        Accept: 'text/event-stream'
-      },
-      body: JSON.stringify(payload),
-      signal
-    });
+    response = await fetch(
+      buildApiUrl('/chat/ask/stream'),
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+          Accept: 'text/event-stream'
+        },
+        body: JSON.stringify(payload),
+        signal
+      }
+    );
   } catch (err) {
-    if (err?.name === 'AbortError') throw err;
-    throw new ApiError('Unable to connect to the server. Please try again.', 0, null, true);
+    if (err?.name === 'AbortError') {
+      throw err;
+    }
+
+    throw new ApiError(
+      'Unable to connect to the server. Please try again.',
+      0,
+      null,
+      true
+    );
   }
 
   if (!response.ok) {
     const errorData = await parseJsonSafe(response);
+
     if (response.status === 401) {
       handleUnauthorized(true);
     }
-    throw new ApiError(extractErrorMessage(errorData, response.status), response.status, errorData);
+
+    throw new ApiError(
+      extractErrorMessage(errorData, response.status),
+      response.status,
+      errorData
+    );
   }
 
   if (!response.body) {
-    throw new ApiError('Streaming response is not supported by this browser.', 0);
+    throw new ApiError(
+      'Streaming response is not supported by this browser.',
+      0
+    );
   }
 
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
+
   let buffer = '';
   let donePayload = null;
   let fullText = '';
 
   const processBlock = block => {
     const lines = block.split(/\r?\n/);
+
     let eventName = 'message';
     const dataLines = [];
 
@@ -364,7 +520,9 @@ export async function askQuestionStream({
     }
 
     if (!dataLines.length) return;
+
     let parsed;
+
     try {
       parsed = JSON.parse(dataLines.join('\n'));
     } catch {
@@ -372,43 +530,67 @@ export async function askQuestionStream({
     }
 
     if (eventName === 'meta') {
-      if (typeof onMeta === 'function') onMeta(parsed);
+      if (typeof onMeta === 'function') {
+        onMeta(parsed);
+      }
     } else if (eventName === 'delta') {
-      const piece = typeof parsed.text === 'string' ? parsed.text : '';
+      const piece =
+        typeof parsed.text === 'string' ? parsed.text : '';
+
       if (piece) {
         fullText += piece;
-        if (typeof onDelta === 'function') onDelta(piece, fullText);
+
+        if (typeof onDelta === 'function') {
+          onDelta(piece, fullText);
+        }
       }
     } else if (eventName === 'done') {
       donePayload = parsed;
-      if (typeof onDone === 'function') onDone(parsed);
+
+      if (typeof onDone === 'function') {
+        onDone(parsed);
+      }
     } else if (eventName === 'error') {
-      throw new ApiError(parsed.message || 'AI answer generation failed.', 502, parsed);
+      throw new ApiError(
+        parsed.message || 'AI answer generation failed.',
+        502,
+        parsed
+      );
     }
   };
 
   while (true) {
     const { done, value } = await reader.read();
+
     if (done) break;
 
     buffer += decoder.decode(value, { stream: true });
+
     let sepIndex;
+
     while ((sepIndex = buffer.indexOf('\n\n')) !== -1) {
       const block = buffer.slice(0, sepIndex);
+
       buffer = buffer.slice(sepIndex + 2);
-      if (block.trim()) processBlock(block);
+
+      if (block.trim()) {
+        processBlock(block);
+      }
     }
   }
 
   buffer += decoder.decode();
+
   if (buffer.trim()) {
     processBlock(buffer);
   }
 
   if (!donePayload) {
-    throw new ApiError('Connection closed before the answer finished streaming.', 0, {
-      partialText: fullText
-    });
+    throw new ApiError(
+      'Connection closed before the answer finished streaming.',
+      0,
+      { partialText: fullText }
+    );
   }
 
   return {
@@ -418,16 +600,28 @@ export async function askQuestionStream({
   };
 }
 
+// =========================
+// CHAT HISTORY API
+// =========================
+
 export async function getChatSessions() {
-  return request('/chat/sessions', { method: 'GET' });
+  return request('/chat/sessions', {
+    method: 'GET'
+  });
 }
 
 export async function getChatHistory(sessionId) {
-  return request(`/chat/history/${encodeURIComponent(sessionId)}`, { method: 'GET' });
+  return request(
+    `/chat/history/${encodeURIComponent(sessionId)}`,
+    { method: 'GET' }
+  );
 }
 
 export async function deleteChatSession(sessionId) {
-  return request(`/chat/sessions/${encodeURIComponent(sessionId)}`, { method: 'DELETE' });
+  return request(
+    `/chat/sessions/${encodeURIComponent(sessionId)}`,
+    { method: 'DELETE' }
+  );
 }
 
 // =========================
@@ -435,5 +629,8 @@ export async function deleteChatSession(sessionId) {
 // =========================
 
 export async function getHealth() {
-  return request('/health', { method: 'GET', auth: false });
+  return request('/health', {
+    method: 'GET',
+    auth: false
+  });
 }
