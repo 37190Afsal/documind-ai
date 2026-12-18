@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Log in · DocuMind AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/auth.css"><link rel="stylesheet" href="css/responsive.css">
+<script src="https://unpkg.com/lucide@0.294.0/dist/umd/lucide.min.js" defer></script></head>
+<body class="auth">
+<main class="auth-card glass"><div class="brand"><i data-lucide="file-search"></i><span>DocuMind AI</span></div><h1>Welcome back</h1><p class="mu">Log in to continue to your documents.</p>
+<form id="loginForm" novalidate><div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"><small class="err-msg" id="emailErr" role="alert"></small></div><div class="field"><label for="password">Password</label><div class="pw"><input id="password" type="password" autocomplete="current-password"><button type="button" class="pw-toggle" data-target="password" aria-label="Show password"><i data-lucide="eye"></i></button></div><small class="err-msg" id="passwordErr" role="alert"></small></div>
+<div class="row between"><label class="check"><input type="checkbox" id="remember"> Remember me</label><a href="#" id="forgot">Forgot password?</a></div>
+<button class="btn btn-p block" id="submit">Log in</button><div class="divider"><span>or</span></div>
+<button type="button" class="btn block" id="google" disabled aria-disabled="true" title="Google sign-in is unavailable"><span class="g">G</span> Continue with Google (Unavailable)</button></form>
+<p class="foot">New to DocuMind AI? <a href="signup.html">Create an account</a></p></main>
+<script type="module" src="js/auth.js"></script>
+</body></html>

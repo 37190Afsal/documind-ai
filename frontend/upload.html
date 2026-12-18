@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Documents · DocuMind AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/upload.css"><link rel="stylesheet" href="css/responsive.css">
+<script src="https://unpkg.com/lucide@0.294.0/dist/umd/lucide.min.js" defer></script></head>
+<body class="app">
+<main id="main"><div class="page">
+<section class="glass drop" id="drop" tabindex="0" role="button" aria-label="Upload PDF. Drag and drop, or press Enter to browse files"><i data-lucide="upload-cloud"></i><h2>Drag and drop your PDF here.</h2><p class="mu">or</p>
+<button class="btn btn-p" id="browse" type="button">Browse Files</button><p class="note">Accepted format: PDF. Maximum size: 20 MB.</p><p class="note">Uploaded PDFs are extracted, chunked, and indexed with Gemini embeddings.</p>
+<input type="file" id="file" accept="application/pdf,.pdf" multiple hidden></section>
+<div id="queue" aria-live="polite"></div>
+<section class="glass card"><div class="card-h"><h2>My documents</h2></div><div id="docs"><p class="mu">Loading…</p></div></section></div></main>
+<script type="module" src="js/upload.js"></script>
+</body></html>

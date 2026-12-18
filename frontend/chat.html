@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Chat · DocuMind AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/chat.css"><link rel="stylesheet" href="css/responsive.css">
+<script src="https://unpkg.com/lucide@0.294.0/dist/umd/lucide.min.js" defer></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script></head>
+<body class="app">
+<main id="main"><div class="page chat-page">
+<div class="chat-tabs" role="tablist"><button role="tab" data-pane="doc" aria-selected="false">Document</button><button role="tab" data-pane="chat" aria-selected="true">Chat</button></div>
+<div class="chat-layout" id="layout" data-pane="chat">
+<section class="glass pane doc-pane" aria-label="Document viewer"><div class="pane-h"><label class="sr" for="docSel">Select document</label><select id="docSel"></select></div>
+<div class="viewer-bar"><button class="icon-btn" id="prev" type="button" aria-label="Previous page"><i data-lucide="chevron-left"></i></button><input id="pg" type="number" min="1" value="1" aria-label="Page number"><span>of <span id="pgN">–</span></span><button class="icon-btn" id="next" type="button" aria-label="Next page"><i data-lucide="chevron-right"></i></button><span class="sp"></span><button class="icon-btn" id="zout" type="button" aria-label="Zoom out"><i data-lucide="zoom-out"></i></button><span id="zoom">100%</span><button class="icon-btn" id="zin" type="button" aria-label="Zoom in"><i data-lucide="zoom-in"></i></button><button class="icon-btn" id="dlPdf" type="button" aria-label="Download PDF" title="Download PDF"><i data-lucide="download"></i></button></div>
+<div class="pdf-scroll" id="pdfScroll"><canvas id="cv" aria-label="PDF page"></canvas><p id="pdfMsg" class="mu"></p></div></section>
+<section class="glass pane chat-pane" aria-label="AI chat"><div class="pane-h"><div><strong id="convTitle">New conversation</strong><small id="docName"></small></div>
+<div class="row"><button class="btn btn-g" id="histBtn" type="button" aria-label="Chat history"><i data-lucide="history"></i><span class="lbl">History</span></button><button class="btn btn-g" id="newBtn" type="button" aria-label="New chat"><i data-lucide="plus"></i><span class="lbl">New</span></button><button class="icon-btn" id="clearBtn" type="button" aria-label="Clear conversation"><i data-lucide="trash-2"></i></button></div></div>
+<div class="hist" id="hist"></div><div class="msgs" id="msgs" role="log" aria-live="polite"></div><div class="chips" id="chips"><button class="chip" type="button" data-q="Summarize this PDF.">Summarize this PDF.</button><button class="chip" type="button" data-q="Explain the important concepts.">Explain the important concepts.</button><button class="chip" type="button" data-q="Generate exam questions.">Generate exam questions.</button><button class="chip" type="button" data-q="Find important definitions.">Find important definitions.</button></div>
+<form class="composer" id="form"><label class="sr" for="inp">Message</label><textarea id="inp" rows="1" placeholder="Ask about this PDF…"></textarea><button class="btn btn-p" id="send" aria-label="Send message"><i data-lucide="send"></i></button></form></section>
+</div></div></main>
+<script type="module" src="js/chat.js"></script>
+</body></html>

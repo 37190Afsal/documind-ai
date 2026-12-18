@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign up · DocuMind AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/auth.css"><link rel="stylesheet" href="css/responsive.css">
+<script src="https://unpkg.com/lucide@0.294.0/dist/umd/lucide.min.js" defer></script></head>
+<body class="auth">
+<main class="auth-card glass"><div class="brand"><i data-lucide="file-search"></i><span>DocuMind AI</span></div><h1>Create your account</h1><p class="mu">Start asking questions about your PDFs.</p>
+<form id="signupForm" novalidate><div class="field"><label for="name">Full name</label><input id="name" type="text" autocomplete="name" placeholder="Your full name"><small class="err-msg" id="nameErr" role="alert"></small></div><div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"><small class="err-msg" id="emailErr" role="alert"></small></div><div class="field"><label for="password">Password</label><div class="pw"><input id="password" type="password" autocomplete="new-password"><button type="button" class="pw-toggle" data-target="password" aria-label="Show password"><i data-lucide="eye"></i></button></div><small class="err-msg" id="passwordErr" role="alert"></small></div><p class="strength" id="strength" style="margin:-8px 0 12px"></p><div class="field"><label for="confirm">Confirm password</label><div class="pw"><input id="confirm" type="password" autocomplete="new-password"><button type="button" class="pw-toggle" data-target="confirm" aria-label="Show password"><i data-lucide="eye"></i></button></div><small class="err-msg" id="confirmErr" role="alert"></small></div>
+<div class="field"><label class="check"><input type="checkbox" id="agree"> <span>I agree to the <a href="#" id="terms">terms and conditions</a></span></label><small class="err-msg" id="agreeErr" role="alert"></small></div>
+<button class="btn btn-p block" id="submit">Create account</button></form>
+<p class="foot">Already have an account? <a href="login.html">Log in</a></p></main>
+<script type="module" src="js/auth.js"></script>
+</body></html>

@@ -1,0 +1,6 @@
+.drop{display:grid;justify-items:center;gap:8px;padding:40px 20px;text-align:center;border-style:dashed;border-width:2px;transition:border-color .2s,background .2s}
+.drop.over{border-color:var(--ac2);background:rgba(56,189,248,.08)}.drop>svg{width:40px;height:40px;color:var(--ac)}.drop h2{font-size:1.15rem}
+.note{font-size:.85rem;color:var(--mu)}
+.qitem{display:flex;align-items:flex-start;gap:12px;padding:14px;margin-top:12px}.qmain{flex:1;min-width:0}.qmain strong{overflow-wrap:anywhere}.qmain small{margin-left:8px}
+.bar{height:6px;border-radius:4px;background:var(--gb);margin:8px 0 4px;overflow:hidden}.bar span{display:block;height:100%;width:0;background:var(--ac);transition:width .12s}
+.qmsg{font-size:.85rem}.qmsg.ok{color:var(--okt)}.qmsg.err{color:var(--errt)}

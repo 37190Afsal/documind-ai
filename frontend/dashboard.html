@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard · DocuMind AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/dashboard.css"><link rel="stylesheet" href="css/responsive.css">
+<script src="https://unpkg.com/lucide@0.294.0/dist/umd/lucide.min.js" defer></script></head>
+<body class="app">
+<main id="main"><div class="page">
+<section class="welcome"><div><h2 id="welcomeTitle">Welcome back!</h2><p class="mu" id="welcomeSub">Your intelligent document assistant.</p></div><a class="btn btn-p" href="upload.html"><i data-lucide="upload"></i> Upload PDF</a></section>
+<section class="grid stats" id="stats" aria-label="Statistics"></section>
+<section><h2 class="sec">Quick actions</h2><div class="grid actions">
+<a class="glass action" href="upload.html"><span class="fi"><i data-lucide="upload-cloud"></i></span><div><strong>Upload a PDF</strong><small>Add a document to your library</small></div></a>
+<a class="glass action" href="chat.html?new=1"><span class="fi"><i data-lucide="message-square-plus"></i></span><div><strong>Start a New Chat</strong><small>Ask questions about a document</small></div></a>
+<button class="glass action" id="genSummary" type="button"><span class="fi"><i data-lucide="sparkles"></i></span><div><strong>Generate Summary</strong><small>Summarize your latest document</small></div></button></div></section>
+<section class="glass card"><div class="card-h"><h2>Recent documents</h2><a href="upload.html">View all</a></div><div id="docs"><p class="mu">Loading…</p></div></section>
+<section class="glass card" id="conversations"><div class="card-h"><h2>Recent conversations</h2></div><div id="convs"><p class="mu">Loading…</p></div></section>
+</div></main>
+<script type="module" src="js/dashboard.js"></script>
+</body></html>
